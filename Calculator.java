@@ -119,10 +119,3 @@ public class Calculator {
         return String.valueOf(v);
     }
 }
-
-/*
- *  STRETCH (if you finish early)
- *  - Add a "." button so decimals can be typed (only one "." per number!).
- *  - Make the keyboard work too: digits and + - * / = should type, just
- *    like clicking.
- */
