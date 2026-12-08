@@ -46,21 +46,27 @@ public class TemperatureConverterGUI {
     // Careful with integer division (Module 2): 5 / 9 == 0 !
 
     static double toCelsius(double value, String unit) {
-        // TODO: return value converted to Celsius. Use a switch on unit ("C", "F", "K").
-        return 0;
+        switch (unit) {
+            case "F": return (value - 32) * 5 / 9;
+            case "K": return value - 273.15;
+            default:  return value;
+        }
     }
 
     static double fromCelsius(double celsius, String unit) {
-        // TODO: return celsius converted to the given unit.
-        return 0;
+        switch (unit) {
+            case "F": return celsius * 9 / 5 + 32;
+            case "K": return celsius + 273.15;
+            default:  return celsius;
+        }
     }
 
     static double convert(double value, String from, String to) {
-        // TODO: 1) convert to Celsius
-        //       2) if the Celsius value is below -273.15, throw
-        //          new IllegalArgumentException("That is below absolute zero.");
-        //       3) return the Celsius value converted to "to"
-        return 0;
+        double celsius = toCelsius(value, from);
+        if (celsius < -273.15) {
+            throw new IllegalArgumentException("That is below absolute zero.");
+        }
+        return fromCelsius(celsius, to);
     }
 
     // ---------------- TASK 2: the window (5 rows x 2 columns) ----------------
@@ -75,15 +81,18 @@ public class TemperatureConverterGUI {
 
         form.add(new JLabel("Temperature:"));
         form.add(valueField);
-        // TODO: add the remaining 8 cells, LEFT to RIGHT, row by row:
-        //   "From:" label | fromBox
-        //   "To:" label   | toBox
-        //   empty label   | convertButton
-        //   "Result:"     | resultLabel
+        form.add(new JLabel("From:"));
+        form.add(fromBox);
+        form.add(new JLabel("To:"));
+        form.add(toBox);
+        form.add(new JLabel());
+        form.add(convertButton);
+        form.add(new JLabel("Result:"));
+        form.add(resultLabel);
 
         // ---------------- TASK 3: events ----------------
-        // TODO: call doConvert() when convertButton is clicked
-        //       AND when Enter is pressed in valueField.
+        convertButton.addActionListener(e -> doConvert());
+        valueField.addActionListener(e -> doConvert());
 
         frame.add(form);
         frame.pack();
@@ -95,13 +104,18 @@ public class TemperatureConverterGUI {
     private void doConvert() {
         String from = (String) fromBox.getSelectedItem();
         String to = (String) toBox.getSelectedItem();
-        // TODO:
-        //   - read valueField.getText() and parse it with Double.parseDouble
-        //   - call convert(...) and show the result with 2 decimals, e.g. "212.00 F"
-        //     (hint: String.format("%.2f %s", result, to))
-        //   - catch NumberFormatException -> red "Please enter a number."
-        //   - catch IllegalArgumentException -> red message from ex.getMessage()
-        //   - on success, set the label color back to black
-        //   Which catch block must come FIRST, and why?
+
+        try {
+            double value = Double.parseDouble(valueField.getText());
+            double result = convert(value, from, to);
+            resultLabel.setForeground(Color.BLACK);
+            resultLabel.setText(String.format("%.2f %s", result, to));
+        } catch (NumberFormatException ex) {
+            resultLabel.setForeground(Color.RED);
+            resultLabel.setText("Please enter a number.");
+        } catch (IllegalArgumentException ex) {
+            resultLabel.setForeground(Color.RED);
+            resultLabel.setText(ex.getMessage());
+        }
     }
 }
