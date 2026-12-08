@@ -41,25 +41,38 @@ public class ClickCounter {
         frame.add(countLabel);
         frame.add(plusButton);
 
-        // TODO 1: Create the "-1" and "Reset" buttons and ADD them to the
-        //         frame, after plusButton.
+        JButton minusButton = new JButton("-1");
+        JButton resetButton = new JButton("Reset");
+        frame.add(minusButton);
+        frame.add(resetButton);
 
-        // TODO 2: Add an ActionListener to each button with a lambda:
-        //             plusButton.addActionListener(e -> { ... });
-        //         Inside it, change count, then call updateLabel().
-
-        // TODO 3: In the -1 listener, do not let count go below 0.
+        plusButton.addActionListener(e -> {
+            count++;
+            updateLabel();
+        });
+        minusButton.addActionListener(e -> {
+            if (count > 0) {
+                count--;
+            }
+            updateLabel();
+        });
+        resetButton.addActionListener(e -> {
+            count = 0;
+            updateLabel();
+        });
 
         frame.setSize(380, 130);
         frame.setLocationRelativeTo(null);
         frame.setVisible(true);       // keep this LAST
     }
 
-    // TODO 4: Complete this method. It is the ONLY place that changes the label.
-    //   - set the text to "Count: " + count
-    //   - setForeground(Color.RED) when count >= 10, otherwise Color.BLACK
     private void updateLabel() {
-
+        countLabel.setText("Count: " + count);
+        if (count >= 10) {
+            countLabel.setForeground(Color.RED);
+        } else {
+            countLabel.setForeground(Color.BLACK);
+        }
     }
 }
 
