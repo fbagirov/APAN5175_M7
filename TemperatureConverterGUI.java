@@ -47,12 +47,22 @@ public class TemperatureConverterGUI {
 
     static double toCelsius(double value, String unit) {
         // TODO: return value converted to Celsius. Use a switch on unit ("C", "F", "K").
-        return 0;
+        switch (unit) {
+            case "C": return value;
+            case "F": return (value - 32) * 5.0 / 9.0;   // 5.0 / 9.0, not 5 / 9 (== 0)
+            case "K": return value - 273.15;
+            default:  throw new IllegalArgumentException("Unknown unit: " + unit);
+        }
     }
 
     static double fromCelsius(double celsius, String unit) {
         // TODO: return celsius converted to the given unit.
-        return 0;
+        switch (unit) {
+            case "C": return celsius;
+            case "F": return celsius * 9.0 / 5.0 + 32;
+            case "K": return celsius + 273.15;
+            default:  throw new IllegalArgumentException("Unknown unit: " + unit);
+        }
     }
 
     static double convert(double value, String from, String to) {
@@ -60,7 +70,11 @@ public class TemperatureConverterGUI {
         //       2) if the Celsius value is below -273.15, throw
         //          new IllegalArgumentException("That is below absolute zero.");
         //       3) return the Celsius value converted to "to"
-        return 0;
+        double celsius = toCelsius(value, from);
+        if (celsius < -273.15) {
+            throw new IllegalArgumentException("That is below absolute zero.");
+        }
+        return fromCelsius(celsius, to);
     }
 
     // ---------------- TASK 2: the window (5 rows x 2 columns) ----------------
@@ -80,10 +94,20 @@ public class TemperatureConverterGUI {
         //   "To:" label   | toBox
         //   empty label   | convertButton
         //   "Result:"     | resultLabel
+        form.add(new JLabel("From:"));
+        form.add(fromBox);
+        form.add(new JLabel("To:"));
+        form.add(toBox);
+        form.add(new JLabel(""));          // empty cell keeps the button in column 2
+        form.add(convertButton);
+        form.add(new JLabel("Result:"));
+        form.add(resultLabel);
 
         // ---------------- TASK 3: events ----------------
         // TODO: call doConvert() when convertButton is clicked
         //       AND when Enter is pressed in valueField.
+        convertButton.addActionListener(e -> doConvert());
+        valueField.addActionListener(e -> doConvert());   // a JTextField fires ActionEvent on Enter
 
         frame.add(form);
         frame.pack();
@@ -103,5 +127,21 @@ public class TemperatureConverterGUI {
         //   - catch IllegalArgumentException -> red message from ex.getMessage()
         //   - on success, set the label color back to black
         //   Which catch block must come FIRST, and why?
+        //   ANSWER: NumberFormatException must come first. It is a SUBCLASS of
+        //   IllegalArgumentException, so if IllegalArgumentException were caught first
+        //   it would also catch every NumberFormatException, the second catch could never
+        //   run, and javac rejects it ("exception NumberFormatException has already been caught").
+        try {
+            double value = Double.parseDouble(valueField.getText().trim());
+            double result = convert(value, from, to);
+            resultLabel.setText(String.format("%.2f %s", result, to));
+            resultLabel.setForeground(Color.BLACK);
+        } catch (NumberFormatException ex) {
+            resultLabel.setText("Please enter a number.");
+            resultLabel.setForeground(Color.RED);
+        } catch (IllegalArgumentException ex) {
+            resultLabel.setText(ex.getMessage());
+            resultLabel.setForeground(Color.RED);
+        }
     }
 }
