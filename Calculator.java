@@ -65,6 +65,12 @@ public class Calculator {
         //   - add the SAME listener to every button:  b.addActionListener(this::onButton);
         //   - add the button to keypad
         // 16 buttons, but you write the code ONCE.
+        for (String label : labels) {
+            JButton b = new JButton(label);
+            b.setFont(new Font(Font.SANS_SERIF, Font.BOLD, 22));
+            b.addActionListener(this::onButton);
+            keypad.add(b);
+        }
 
         frame.add(keypad, BorderLayout.CENTER);
         frame.setSize(320, 400);
@@ -80,6 +86,10 @@ public class Calculator {
         switch (key) {
             case "C":
                 // TODO: reset firstNumber, pendingOp, startNewNumber and the display to "0"
+                firstNumber = 0;
+                pendingOp = null;
+                startNewNumber = true;
+                display.setText("0");
                 break;
             case "+": case "-": case "*": case "/":
                 // TODO:
@@ -89,16 +99,35 @@ public class Calculator {
                 //     (skip this if the display shows "Error")
                 //   - remember key in pendingOp
                 //   - set startNewNumber = true
+                if (pendingOp != null && !startNewNumber) {
+                    calculate();
+                }
+                if (!isError()) {
+                    firstNumber = Double.parseDouble(display.getText());
+                }
+                pendingOp = key;
+                startNewNumber = true;
                 break;
             case "=":
                 // TODO: if an operation is pending, calculate(), then clear
                 //       pendingOp and set startNewNumber = true
+                if (pendingOp != null && !isError()) {
+                    calculate();
+                }
+                pendingOp = null;
+                startNewNumber = true;
                 break;
             default:
                 // A digit. If startNewNumber is true, or the display shows "0",
                 // REPLACE the display with the digit (and set startNewNumber = false).
                 // Otherwise APPEND the digit to the display.
                 // TODO
+                if (startNewNumber || display.getText().equals("0")) {
+                    display.setText(key);
+                    startNewNumber = false;
+                } else {
+                    display.setText(display.getText() + key);
+                }
         }
     }
 
@@ -108,7 +137,29 @@ public class Calculator {
     //     so the user can keep calculating.
     private void calculate() {
         double second = Double.parseDouble(display.getText());
+        double result;
+        switch (pendingOp) {
+            case "+": result = firstNumber + second; break;
+            case "-": result = firstNumber - second; break;
+            case "*": result = firstNumber * second; break;
+            case "/":
+                if (second == 0) {
+                    display.setText("Error");
+                    pendingOp = null;
+                    return;
+                }
+                result = firstNumber / second;
+                break;
+            default:
+                return;
+        }
+        display.setText(format(result));
+        firstNumber = result;
+    }
 
+    /** True after a division by zero, until a digit or C replaces "Error". */
+    private boolean isError() {
+        return display.getText().equals("Error");
     }
 
     /** Provided: shows 19 instead of 19.0, but keeps 4.5 as 4.5. */
